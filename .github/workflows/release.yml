@@ -36,13 +36,15 @@ jobs:
 
       - name: Package
         run: |
-          ditto -c -k --keepParent dist/Copista.app "Copista-$VERSION.zip"
-          shasum -a 256 "Copista-$VERSION.zip" | tee "Copista-$VERSION.zip.sha256"
+          # The same file name in every release, so that
+          # https://github.com/<repo>/releases/latest/download/Copista.zip always works.
+          ditto -c -k --keepParent dist/Copista.app Copista.zip
+          shasum -a 256 Copista.zip | tee Copista.zip.sha256
 
       - name: Attest where the build came from
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-path: Copista-${{ env.VERSION }}.zip
+          subject-path: Copista.zip
 
       - name: Release notes from the changelog
         run: |
@@ -55,9 +57,11 @@ jobs:
             echo
             echo "### Installing"
             echo
-            echo "Unzip, move \`Copista.app\` to Applications and open it. macOS will say it cannot verify the developer: open **System Settings → Privacy & Security** and choose **Open Anyway**. Then allow Screen Recording when asked. Or build from source with \`make install\`, which has no such prompt."
+            echo "With an AI agent: point it at [AGENTS.md](https://github.com/agpablo1998/copista/blob/main/AGENTS.md)."
             echo
-            echo "SHA-256: \`$(cut -d' ' -f1 "Copista-$VERSION.zip.sha256")\`"
+            echo "By hand: unzip, move \`Copista.app\` to Applications and open it from there. macOS will say it cannot verify the developer: open **System Settings → Privacy & Security** and choose **Open Anyway**. Then turn on Copista under Screen & System Audio Recording. Building from source with \`make install\` avoids the first prompt."
+            echo
+            echo "SHA-256 of Copista.zip: \`$(cut -d' ' -f1 Copista.zip.sha256)\`"
           } >> notes.md
 
       - name: Publish
@@ -65,5 +69,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" \
-            "Copista-$VERSION.zip" "Copista-$VERSION.zip.sha256" \
+            Copista.zip Copista.zip.sha256 \
             --title "Copista $VERSION" --notes-file notes.md --verify-tag

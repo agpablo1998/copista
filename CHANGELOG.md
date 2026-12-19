@@ -19,7 +19,8 @@ First public release.
   - Bold and italic are detected from stroke width and slant.
   - Key symbols, arrows and marks (⌘ ⇧ ⌥ ⌃ ⏎ ↩ ⌫ ⌦ ⎋ ⇪ ← ↑ ↓ ✓ ✗ ★ ☆ ≠ ±) are read by shape.
   - Three readings at different scales are voted word by word.
-- Command line: `copista ocr`, `status`, `reload`, `login-item`.
+- Command line: `copista ocr`, `status`, `setup`, `reload`, `login-item`.
+- Two installers: `make install` (from source) and `scripts/install-release.sh` (released app).
 - Shortcuts and save folder configurable in `~/.config/copista/config.json`.
 - "Start at login" and "Save last text capture as a bad example" in the menu.
 - Accuracy suite that scores recognition against rendered pages with known content.

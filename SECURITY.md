@@ -31,5 +31,7 @@ screen capture.
 ## Downloaded builds
 
 Release builds are signed ad-hoc and are not notarised by Apple, so macOS warns on first launch.
-Each release lists a SHA-256 checksum for its zip. If you would rather not run a binary you
+Each release lists a SHA-256 checksum for its zip and carries a build attestation: `gh attestation
+verify Copista.zip --repo agpablo1998/copista` proves it was built by this repository's release
+workflow from the tagged source. If you would rather not run a binary you
 cannot verify, build from source: it is one command and has no dependencies.

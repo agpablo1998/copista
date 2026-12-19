@@ -26,8 +26,9 @@ Everything runs on your Mac with Apple's Vision framework. Copista makes no netw
 
 That block is what you get on the clipboard after selecting a table like it on screen.
 
-**Installing with an AI agent?** Point it at [AGENTS.md](AGENTS.md). It has the exact commands,
-a machine-readable status check, and the one step only a person can do.
+**Installing with an AI agent?** Tell it: *"Install Copista from
+https://github.com/agpablo1998/copista following its AGENTS.md."* The agent does everything;
+you turn on one switch in a window it opens for you.
 
 ## Requirements
 
@@ -52,7 +53,7 @@ An app you build yourself is not held back by Gatekeeper.
 
 ### Download the app
 
-1. Download `Copista-<version>.zip` from the [latest release](https://github.com/agpablo1998/copista/releases/latest) and unzip it.
+1. Download [`Copista.zip`](https://github.com/agpablo1998/copista/releases/latest/download/Copista.zip) from the [latest release](https://github.com/agpablo1998/copista/releases/latest) and unzip it.
 2. Move `Copista.app` to your Applications folder and open it from there.
 3. macOS will say it cannot verify the developer, because the app is not notarised by Apple
    (that needs a paid developer account). Open **System Settings → Privacy & Security**, scroll
@@ -60,6 +61,14 @@ An app you build yourself is not held back by Gatekeeper.
 4. Choose **Start at login** from the camera icon in the menu bar if you want it always on.
 
 Each release lists a SHA-256 checksum so you can confirm the download.
+
+From a terminal, `scripts/install-release.sh` does all of this in one go, checks the download,
+and avoids the Gatekeeper step:
+
+```bash
+curl -fsSLO https://raw.githubusercontent.com/agpablo1998/copista/main/scripts/install-release.sh
+bash install-release.sh
+```
 
 ### First launch: Screen Recording
 
@@ -109,6 +118,7 @@ The app's executable doubles as a command-line tool:
 ```bash
 copista ocr picture.png      # print an image's text as Markdown
 copista status               # the running app's state as JSON
+copista setup                # open the Screen Recording settings and wait until Copista is allowed
 copista reload               # re-read the config file
 copista login-item on|off    # start at login, or not
 ```
