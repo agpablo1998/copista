@@ -21,7 +21,7 @@ body:
     id: status
     attributes:
       label: Output of `copista status`
-      description: Run ~/Applications/Copista.app/Contents/MacOS/copista status and paste the result.
+      description: Run /Applications/Copista.app/Contents/MacOS/copista status and paste the result.
       render: json
   - type: input
     id: macos

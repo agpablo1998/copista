@@ -30,16 +30,20 @@ make install
 
 - Takes about a minute. No dependencies beyond Apple's Command Line Tools, and no network
   access after the clone.
-- Installs `~/Applications/Copista.app`, starts it, and adds a login item at
-  `~/Library/LaunchAgents/io.github.agpablo1998.copista.plist`.
-- Running it again replaces the installed copy. It never touches `~/.config/copista`.
+- Installs `/Applications/Copista.app` (or `~/Applications/Copista.app` when `/Applications` is
+  not writable; `COPISTA_INSTALL_DIR` overrides), starts it, and adds a login item at
+  `~/Library/LaunchAgents/io.github.agpablo1998.copista.plist`. The last lines of output give
+  the installed path.
+- Running it again replaces the installed copy, and removes a copy in the other Applications
+  folder so that only one exists. It never touches `~/.config/copista`.
 - Prefer this over downloading the release zip: a locally built app is not quarantined, so
   there is no Gatekeeper prompt for the user to get through.
 
 ### 3. Verify
 
 ```bash
-~/Applications/Copista.app/Contents/MacOS/copista status
+make status        # from the clone; or call the binary directly:
+/Applications/Copista.app/Contents/MacOS/copista status
 ```
 
 Prints JSON and sets the exit code:
@@ -95,8 +99,8 @@ behalf. After they confirm, run the status check again; it should exit 0.
 Edit `~/.config/copista/config.json` (created on first launch), then apply it:
 
 ```bash
-~/Applications/Copista.app/Contents/MacOS/copista reload
-~/Applications/Copista.app/Contents/MacOS/copista status   # confirm hotkeysUnavailable is empty
+/Applications/Copista.app/Contents/MacOS/copista reload
+/Applications/Copista.app/Contents/MacOS/copista status   # confirm hotkeysUnavailable is empty
 ```
 
 - Value format: modifiers `cmd`, `shift`, `alt`, `ctrl` joined with `+`, then one key: a letter,
@@ -109,7 +113,7 @@ Edit `~/.config/copista/config.json` (created on first launch), then apply it:
 ### Using it as a tool
 
 ```bash
-~/Applications/Copista.app/Contents/MacOS/copista ocr /path/to/image.png
+/Applications/Copista.app/Contents/MacOS/copista ocr /path/to/image.png
 ```
 
 Markdown on stdout, exit 0. Errors on stderr, exit 1. No permission is needed for this; it reads
@@ -130,6 +134,7 @@ scripts/uninstall.sh --purge             # also remove ~/.config/copista
 | `make install` fails with "Swift is not installed" | Run `xcode-select --install`; the user accepts the dialog |
 | Build error mentioning `RecognizeDocumentsRequest` | The macOS SDK is older than 26; update the Command Line Tools |
 | Status exit 2 after the user allowed it | The app must restart: `launchctl kickstart -k gui/$(id -u)/io.github.agpablo1998.copista` |
+| Copista is missing from the Screen Recording list | Make sure only one `Copista.app` exists on the Mac (`mdfind "kMDItemCFBundleIdentifier == 'io.github.agpablo1998.copista'"`), remove extras, run `make install` again. If it was ever installed at the same path under a different identifier, macOS remembers the old identity for that path until restart: restart the Mac or install to another folder with `COPISTA_INSTALL_DIR` |
 | A shortcut does nothing | Another app or macOS owns that key combination; pick another and `reload` |
 | Text capture gives a wrong result | Menu → "Save last text capture as a bad example", then attach the two files from `~/.config/copista/reports/` to an issue |
 
@@ -172,6 +177,9 @@ make accuracy   # full accuracy suite, about 5 minutes, needs Google Chrome
   way to trigger one from the command line or from another process.
 - Swift 5 language mode, four-space indent, lines up to about 130 characters. Comments explain
   why, not what.
+- Do not change the bundle identifier. macOS ties permissions to it, and caches an app's
+  identity by file path, so a changed identifier at the same path silently loses Screen
+  Recording until the Mac restarts.
 - Version lives in `Sources/copista/Version.swift`. Add an entry to `CHANGELOG.md` with every
   user-visible change.
 - Commit messages: imperative mood, a short subject, a body that says why.

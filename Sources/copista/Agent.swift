@@ -344,7 +344,9 @@ final class Agent: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if LoginItem.isEnabled {
             LoginItem.disable()
         } else {
-            try? LoginItem.enable()
+            do { try LoginItem.enable() } catch {
+                Toast.show(error.localizedDescription, symbol: "exclamationmark.triangle.fill")
+            }
         }
         writeStatus()
     }

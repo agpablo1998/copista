@@ -46,13 +46,14 @@ cd copista
 make install
 ```
 
-This builds the app, puts it in `~/Applications`, starts it and sets it to start at login.
+This builds the app, puts it in `/Applications` (or `~/Applications` if that is not writable),
+starts it and sets it to start at login. Set `COPISTA_INSTALL_DIR` to install somewhere else.
 An app you build yourself is not held back by Gatekeeper.
 
 ### Download the app
 
 1. Download `Copista-<version>.zip` from the [latest release](https://github.com/agpablo1998/copista/releases/latest) and unzip it.
-2. Move `Copista.app` to your Applications folder and open it.
+2. Move `Copista.app` to your Applications folder and open it from there.
 3. macOS will say it cannot verify the developer, because the app is not notarised by Apple
    (that needs a paid developer account). Open **System Settings → Privacy & Security**, scroll
    to the message about Copista and choose **Open Anyway**.
@@ -112,7 +113,7 @@ copista reload               # re-read the config file
 copista login-item on|off    # start at login, or not
 ```
 
-It lives at `~/Applications/Copista.app/Contents/MacOS/copista`. `copista --help` lists everything.
+It lives at `/Applications/Copista.app/Contents/MacOS/copista`. `copista --help` lists everything.
 
 ## What text capture reads
 

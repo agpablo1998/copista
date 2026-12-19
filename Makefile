@@ -26,14 +26,15 @@ test: ## Run the unit tests
 app: ## Build dist/Copista.app
 	scripts/build-app.sh
 
-install: ## Build, install to ~/Applications, start it and start at login
+install: ## Build, install to /Applications, start it and start at login
 	scripts/install.sh
 
 uninstall: ## Stop and remove the app (settings are kept)
 	scripts/uninstall.sh
 
 status: ## Print the installed app's state as JSON
-	@"$(HOME)/Applications/Copista.app/Contents/MacOS/copista" status
+	@if [ -x /Applications/Copista.app/Contents/MacOS/copista ]; then /Applications/Copista.app/Contents/MacOS/copista status; \
+	else "$(HOME)/Applications/Copista.app/Contents/MacOS/copista" status; fi
 
 accuracy: build ## Score text capture against rendered pages with known content (needs Google Chrome)
 	@for set in "" --holdout --languages --styles --styles-holdout --symbols --symbols-holdout --symbols-holdout-b; do \

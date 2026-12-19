@@ -10,7 +10,16 @@ enum LoginItem {
 
     static var isEnabled: Bool { FileManager.default.fileExists(atPath: plistURL.path) }
 
+    /// A freshly downloaded app that has not been moved yet runs from a random read-only
+    /// location that changes on every launch, so a login item pointing there would break.
+    static var isTranslocated: Bool { (Bundle.main.executablePath ?? "").contains("/AppTranslocation/") }
+
     static func enable() throws {
+        guard !isTranslocated else {
+            throw NSError(
+                domain: copistaBundleID, code: 1,
+                userInfo: [NSLocalizedDescriptionKey: "Move Copista to the Applications folder and open it from there first."])
+        }
         let executable = Bundle.main.executablePath ?? CommandLine.arguments[0]
         let plist: [String: Any] = [
             "Label": copistaBundleID,
