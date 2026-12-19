@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and test (macOS 26)
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Toolchain
+        run: |
+          sw_vers
+          swift --version
+      - name: Build
+        run: make build
+      - name: Unit tests
+        run: make test
+      - name: Build the app
+        run: make app
+      - name: Check the app
+        run: |
+          dist/Copista.app/Contents/MacOS/copista --version
+          codesign --verify --deep --strict dist/Copista.app
+          plutil -lint dist/Copista.app/Contents/Info.plist
+      - name: Zip the app
+        run: ditto -c -k --keepParent dist/Copista.app Copista.zip
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Copista-app
+          path: Copista.zip
+          retention-days: 14
+
+  lint:
+    name: Lint scripts
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: ShellCheck
+        run: shellcheck scripts/*.sh
+      - name: Python syntax
+        run: python3 -m py_compile Tests/accuracy/validate.py

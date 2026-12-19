@@ -1,0 +1,41 @@
+name: Bug report
+description: Something does not work, or a text capture came out wrong
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what you got instead.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Bad example (for wrong text captures)
+      description: >
+        Right after the capture, choose "Save last text capture as a bad example" from the menu-bar
+        icon and attach the two files from ~/.config/copista/reports/. Check the image for anything
+        private first; crop or redact it if needed.
+  - type: textarea
+    id: status
+    attributes:
+      label: Output of `copista status`
+      description: Run ~/Applications/Copista.app/Contents/MacOS/copista status and paste the result.
+      render: json
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version and Mac model
+      placeholder: macOS 26.5, MacBook Air M3
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How was it installed
+      options:
+        - Built from source
+        - Downloaded release
+    validations:
+      required: true

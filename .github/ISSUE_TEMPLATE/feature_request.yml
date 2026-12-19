@@ -1,0 +1,22 @@
+name: Feature request
+description: Suggest something Copista should do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do
+      description: The situation, not the solution. What gets in your way today?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope
+      description: Copista stays on-device, with no network code and no third-party dependencies.
+      options:
+        - label: This fits within that

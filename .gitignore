@@ -1,0 +1,22 @@
+# Build output
+.build/
+dist/
+build/
+*.zip
+*.zip.sha256
+
+# Swift Package Manager and Xcode
+.swiftpm/
+*.xcodeproj
+xcuserdata/
+DerivedData/
+
+# Accuracy suite scratch
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store
+
+# Local settings for AI coding tools
+.claude/
