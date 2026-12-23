@@ -64,3 +64,12 @@ put both summaries in the pull request.
    in `CHANGELOG.md`.
 2. Commit, then tag: `git tag v0.2.0 && git push origin main v0.2.0`.
 3. The release workflow builds the app, zips it, and publishes a GitHub release with a checksum.
+
+Two workflows look after releases without anyone watching:
+
+- **Release watchdog** runs twice an hour. If the newest tag has no release because GitHub
+  cancelled the build while it waited for a Mac runner, it re-runs the build. A build that
+  really failed is left for a person and shows as a failed watchdog run.
+- **Verify release** runs after each release and once a week. It installs the published
+  download with `scripts/install-release.sh` and checks that it is the latest version, that its
+  signature and attestation verify, and that it can read text.

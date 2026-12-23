@@ -1,0 +1,56 @@
+name: Verify release
+
+# After every release is published, install it the way a user would (the download installer:
+# checksum, build attestation, unpack) and check that the app it installs is the new version and
+# can read text. Also runs once a week, so a download that stops working gets noticed.
+
+on:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+  schedule:
+    - cron: "23 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  attestations: read
+
+jobs:
+  verify:
+    name: Install and try the published download
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install the latest release into a scratch folder
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TRUG_NO_START: "1"
+        run: |
+          TRUG_INSTALL_DIR="$RUNNER_TEMP/apps" bash scripts/install-release.sh
+
+      - name: It is the latest version, intact, and reads text
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          app="$RUNNER_TEMP/apps/Trug.app"
+          bin="$app/Contents/MacOS/trug"
+          latest=$(gh release view --json tagName --jq .tagName)
+          installed=$("$bin" --version)
+          echo "Latest release: $latest. Installed: $installed."
+          if [ "$installed" != "Trug ${latest#v}" ]; then
+            echo "::error::The download installs '$installed', but the latest release is $latest."
+            exit 1
+          fi
+          codesign --verify --deep --strict "$app"
+          # The logo is a picture of the word TRUG, which makes it a handy reading test.
+          text=$("$bin" ocr assets/trug-logo.png)
+          echo "Read from the logo: $text"
+          if [ "$text" != "TRUG" ]; then
+            echo "::error::Expected the app to read TRUG from the logo."
+            exit 1
+          fi
+          "$bin" --help > /dev/null

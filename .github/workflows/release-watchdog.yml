@@ -1,0 +1,67 @@
+name: Release watchdog
+
+# GitHub sometimes cancels a release build that waited too long for a Mac runner, and does not
+# retry it. This checks twice an hour whether the newest version tag has its release, and
+# re-runs the build if it was cancelled. It runs on Linux, which is not affected by that queue.
+
+on:
+  schedule:
+    - cron: "17,47 * * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  watchdog:
+    name: Re-run a cancelled release build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check the newest tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag=$(gh api "repos/$GH_REPO/git/matching-refs/tags/v" --jq '.[].ref' | sed 's|refs/tags/||' | sort -V | tail -n 1)
+          if [ -z "$tag" ]; then
+            echo "No version tags yet."
+            exit 0
+          fi
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag is published. Nothing to do."
+            exit 0
+          fi
+
+          run=$(gh run list --workflow release.yml --branch "$tag" --limit 1 \
+            --json databaseId,status,conclusion,attempt \
+            --jq '.[0] | "\(.databaseId)|\(.status)|\(.conclusion)|\(.attempt)"')
+          if [ -z "$run" ] || [ "$run" = "null|null|null|null" ]; then
+            echo "::warning::Tag $tag has no release and no release build. Push the tag again to start one."
+            exit 0
+          fi
+          # "|" keeps an empty field empty: a build that is still queued has no conclusion yet.
+          IFS='|' read -r id status conclusion attempt <<< "$run"
+          echo "Release build $id for $tag: status=$status conclusion=$conclusion attempt=$attempt"
+
+          if [ "$status" != "completed" ]; then
+            echo "Still queued or running. Nothing to do."
+            exit 0
+          fi
+          case "$conclusion" in
+            cancelled | timed_out | startup_failure)
+              # A real failure (tests, build) is left for a person. So is a build that keeps
+              # getting cancelled.
+              if [ "$attempt" -ge 8 ]; then
+                echo "::error::Release build for $tag was cancelled $attempt times. Needs a person."
+                exit 1
+              fi
+              echo "Re-running release build $id."
+              gh run rerun "$id"
+              ;;
+            *)
+              echo "::error::Release build for $tag ended with '$conclusion' and no release was published. Needs a person."
+              exit 1
+              ;;
+          esac
