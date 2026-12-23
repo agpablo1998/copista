@@ -12,6 +12,7 @@
 # Environment:
 #   TRUG_INSTALL_DIR   where to put Trug.app (default /Applications, else ~/Applications)
 #   TRUG_NO_START=1    unpack and verify only; do not start it or add a login item
+#   TRUG_KEEP_MACOS_SHORTCUTS=1   do not turn off the built-in macOS screenshot shortcuts
 set -euo pipefail
 
 REPO="agpablo1998/trug"
@@ -105,6 +106,13 @@ if [ "${TRUG_NO_START:-}" = "1" ]; then
 fi
 
 "$LSREGISTER" -f "$APP" 2>/dev/null || true
+# Trug's shortcuts are ⇧⌘2 to ⇧⌘5. macOS's own screenshot shortcuts sit on ⇧⌘3, ⇧⌘4 and ⇧⌘5 and
+# would swallow those key presses, so the clashing ones are turned off. Trug remembers which,
+# and `trug macos-shortcuts on` (or uninstalling) turns them back on.
+if [ "${TRUG_KEEP_MACOS_SHORTCUTS:-}" != "1" ]; then
+  "$CLI" macos-shortcuts off
+fi
+
 "$CLI" login-item on >/dev/null
 launchctl bootstrap "gui/$(id -u)" "$HOME/Library/LaunchAgents/$BUNDLE_ID.plist"
 

@@ -85,16 +85,17 @@ when the user is available.
 
 ```json
 {
-  "cliVersion": "0.2.0",
+  "cliVersion": "0.3.0",
   "configPath": "/Users/<user>/.config/trug/config.json",
-  "hotkeysRegistered": { "ocr": "cmd+shift+1", "regionToClipboard": "cmd+shift+2" },
+  "hotkeysRegistered": { "ocr": "cmd+shift+5", "regionToClipboard": "cmd+shift+4" },
   "hotkeysUnavailable": [],
+  "macosShortcutClashes": [],
   "needsHuman": [],
   "pid": 12345,
   "running": true,
   "screenRecordingAllowed": true,
   "startsAtLogin": true,
-  "version": "0.2.0"
+  "version": "0.3.0"
 }
 ```
 
@@ -106,11 +107,21 @@ shortcut could not be registered, usually because the spelling in the config is 
 
 | Shortcut | Action | Config key |
 | -------- | ------ | ---------- |
-| ⇧⌘1 | Region → text as Markdown | `ocr` |
-| ⇧⌘2 | Region → clipboard | `regionToClipboard` |
-| ⌥⇧⌘2 | Region → clipboard and file | `regionToClipboardAndFile` |
-| ⌥⇧⌘1 | Whole screen → clipboard | `screenToClipboard` |
-| ⌥⇧⌘3 | Whole screen → clipboard and file | `screenToClipboardAndFile` |
+| ⇧⌘2 | Region → clipboard and file | `regionToClipboardAndFile` |
+| ⇧⌘3 | Whole screen → clipboard and file | `screenToClipboardAndFile` |
+| ⇧⌘4 | Region → clipboard | `regionToClipboard` |
+| ⇧⌘5 | Region → text as Markdown | `ocr` |
+| none (menu only) | Whole screen → clipboard | `screenToClipboard` |
+
+Also tell them this, because it changes how their Mac behaved before:
+
+> Trug now handles ⇧⌘3, ⇧⌘4 and ⇧⌘5. To make that work, the installer turned off the three
+> built-in macOS screenshot shortcuts on those keys. Undo it any time with
+> `trug macos-shortcuts on`.
+
+The installer prints exactly which built-in shortcuts it turned off. If the user would rather
+keep macOS's own shortcuts, install with `TRUG_KEEP_MACOS_SHORTCUTS=1` and set other keys in
+the config (see below). `trug status` lists any remaining overlap as `macosShortcutClashes`.
 
 ### Changing shortcuts
 
@@ -124,9 +135,10 @@ Edit `~/.config/trug/config.json` (created on first launch), then apply it:
 - Value format: modifiers `cmd`, `shift`, `alt`, `ctrl` joined with `+`, then one key: a letter,
   a digit, `f1`…`f19`, `space`, `return`, `tab` or `escape`. Example: `"cmd+shift+5"`.
 - `""` removes the shortcut. `saveFolder` sets where saved screenshots go (`""` = macOS default).
-- ⇧⌘3, ⇧⌘4 and ⇧⌘5 belong to macOS. Trug can only use them after the built-in ones are
-  turned off in System Settings → Keyboard → Keyboard Shortcuts → Screenshots. That changes a
-  system setting: ask the user first.
+- If a new shortcut uses a key that macOS also uses for screenshots, the key press never
+  reaches Trug until the built-in one is off. `trug macos-shortcuts status` shows the overlap
+  and `trug macos-shortcuts off` turns off only the clashing ones. That changes a system
+  setting: tell the user what it will turn off first.
 
 ### Using it as a tool
 
@@ -159,7 +171,7 @@ after every update. `setup` handles it the same way.
 | Build error mentioning `RecognizeDocumentsRequest` | The macOS SDK is older than 26; update the Command Line Tools, or use `install-release.sh` |
 | Trug is missing from the Screen Recording list | There must be exactly one `Trug.app` on the Mac: `mdfind "kMDItemCFBundleIdentifier == 'io.github.agpablo1998.trug'"`. Remove extras and install again. If it still does not appear, restart the Mac: macOS caches an app's identity by file path |
 | Status stays at exit 2 after the user turned the switch on | `trug setup` again; it restarts the app, which is what makes it notice |
-| A shortcut does nothing | Another app or macOS owns that key combination; pick another and `reload` |
+| A shortcut does nothing, or macOS's own screenshot appears instead | `trug status`: if `macosShortcutClashes` is not empty, run `trug macos-shortcuts off`. Otherwise another app owns the key: pick another and `reload` |
 | Text capture gives a wrong result | Menu → "Save last text capture as a bad example", then attach the two files from `~/.config/trug/reports/` to an issue |
 
 ## Working on this codebase
@@ -172,6 +184,7 @@ Sources/trug/Agent.swift      Menu-bar app: shortcuts, screen capture, clipboard
 Sources/trug/OCR.swift        Recognition: Vision passes and voting, tables, bold/italic, Markdown
 Sources/trug/Symbols.swift    Shape-based reader for symbols Vision cannot read
 Sources/trug/LoginItem.swift  Start at login (a LaunchAgent)
+Sources/trug/SystemShortcuts.swift  Turning macOS's clashing screenshot shortcuts off and back on
 Sources/trug/Version.swift    Version and bundle identifier (single source of truth)
 Tests/TrugTests/              Unit tests (Swift Testing)
 Tests/accuracy/validate.py       Accuracy suite against rendered pages with known content

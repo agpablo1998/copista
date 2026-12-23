@@ -72,9 +72,26 @@ import Testing
     }
 
     @Test func defaultsAreDistinctAndValid() {
-        let defaults = Action.allCases.map(\.defaultHotkey)
+        // An empty default means "menu only".
+        let defaults = Action.allCases.map(\.defaultHotkey).filter { !$0.isEmpty }
         #expect(Set(defaults).count == defaults.count)
         #expect(defaults.allSatisfy { Hotkey($0) != nil })
+    }
+
+    @Test func defaultsAreTheFamiliarScreenshotKeys() {
+        #expect(Action.regionToClipboardAndFile.defaultHotkey == "cmd+shift+2")
+        #expect(Action.screenToClipboardAndFile.defaultHotkey == "cmd+shift+3")
+        #expect(Action.regionToClipboard.defaultHotkey == "cmd+shift+4")
+        #expect(Action.ocr.defaultHotkey == "cmd+shift+5")
+    }
+
+    @Test func builtInShortcutsOnTheSameKeysCountAsClashes() {
+        // With nothing in the preferences, the built-ins are on with their standard keys.
+        setenv("TRUG_SYMBOLICHOTKEYS_DOMAIN", "io.github.agpablo1998.trug.tests-\(UUID().uuidString)", 1)
+        defer { unsetenv("TRUG_SYMBOLICHOTKEYS_DOMAIN") }
+        let defaults = Action.allCases.compactMap { Hotkey($0.defaultHotkey) }
+        #expect(Set(SystemShortcuts.clashes(with: defaults).map(\.id)) == [28, 30, 184])
+        #expect(SystemShortcuts.clashes(with: [Hotkey("cmd+shift+1")!]).isEmpty)
     }
 
     @Test func versionIsSemantic() {

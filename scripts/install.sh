@@ -71,6 +71,14 @@ mv dist/Trug.app "$APP"
 rmdir dist 2>/dev/null || true
 "$LSREGISTER" -f "$APP" 2>/dev/null || true
 
+# Trug's shortcuts are ⇧⌘2 to ⇧⌘5. macOS's own screenshot shortcuts sit on ⇧⌘3, ⇧⌘4 and ⇧⌘5 and
+# would swallow those key presses, so the clashing ones are turned off. Trug remembers which,
+# and `trug macos-shortcuts on` (or uninstalling) turns them back on.
+# Set TRUG_KEEP_MACOS_SHORTCUTS=1 to leave macOS alone and pick other keys in the config instead.
+if [ "${TRUG_KEEP_MACOS_SHORTCUTS:-}" != "1" ]; then
+  "$CLI" macos-shortcuts off
+fi
+
 "$CLI" login-item on >/dev/null
 launchctl bootstrap "gui/$(id -u)" "$HOME/Library/LaunchAgents/$BUNDLE_ID.plist"
 

@@ -22,6 +22,9 @@ Knowing this helps judge a report:
 - **The clipboard.** Written to after a capture.
 - **Files.** It writes screenshots to the folder you configure, and its settings and status to
   `~/.config/trug`. It reads image files you pass to `trug ocr`.
+- **Keyboard shortcut settings.** The installer turns off the built-in macOS screenshot
+  shortcuts that use the same keys as Trug's, and can turn them back on. It changes nothing else
+  in System Settings.
 - **No network.** The app contains no networking code. Recognition is on-device.
 
 The running app listens for three local notifications from the same user: reload the config,

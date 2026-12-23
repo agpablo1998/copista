@@ -9,6 +9,8 @@ launchctl bootout "gui/$(id -u)/$BUNDLE_ID" 2>/dev/null || true
 for APP in "$HOME/Applications/Trug.app" "/Applications/Trug.app"; do
   pkill -f "$APP/Contents/MacOS/trug" 2>/dev/null || true
   if [ -d "$APP" ]; then
+    # Give macOS its own screenshot shortcuts back, if the installer turned them off.
+    "$APP/Contents/MacOS/trug" macos-shortcuts on 2>/dev/null || true
     rm -rf "${APP:?}"
     echo "Removed $APP"
   fi

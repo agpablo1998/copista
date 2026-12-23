@@ -16,6 +16,10 @@ let usage = """
                                   on, restart the app and report. Same exit codes as status.
       trug reload              Tell the running app to re-read ~/.config/trug/config.json.
       trug login-item on|off   Start, or stop starting, the app at login.
+      trug macos-shortcuts status|off|on
+                               macOS's own screenshot shortcuts use some of the same keys.
+                               "off" turns off the ones that clash with Trug's shortcuts (the
+                               installer does this); "on" turns those back on.
       trug --version
       trug --help
 
@@ -66,6 +70,8 @@ func printStatus(_ state: (running: Bool, allowed: Bool, report: [String: Any]))
         out["hint"] = "Start it with: open -a Trug"
     }
     out["needsHuman"] = state.running && !state.allowed ? [permissionHelp] : []
+    // Built-in macOS shortcuts still on the same keys: those key presses never reach Trug.
+    out["macosShortcutClashes"] = SystemShortcuts.clashes(with: configuredHotkeys()).map(\.name)
     if let data = try? JSONSerialization.data(withJSONObject: out, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]) {
         print(String(decoding: data, as: UTF8.self))
     }
@@ -132,6 +138,36 @@ func setup(timeout: TimeInterval) -> Never {
     exit(printStatus(state))
 }
 
+func configuredHotkeys() -> [Hotkey] {
+    Config.load().hotkeys.values.compactMap { Hotkey($0) }
+}
+
+func macosShortcuts(_ verb: String) -> Never {
+    func list(_ shortcuts: [SystemShortcut]) -> String { shortcuts.map { "  - \($0.name)" }.joined(separator: "\n") }
+    switch verb {
+    case "off":
+        let changed = SystemShortcuts.turnOffClashes(with: configuredHotkeys())
+        if changed.isEmpty {
+            print("No built-in macOS shortcut clashes with Trug's shortcuts. Nothing changed.")
+        } else {
+            print("Turned off these built-in macOS shortcuts, because Trug uses the same keys:\n\(list(changed))")
+            print("Undo with: trug macos-shortcuts on   (or System Settings > Keyboard > Keyboard Shortcuts > Screenshots)")
+        }
+    case "on":
+        let restored = SystemShortcuts.restore()
+        print(restored.isEmpty ? "Trug had not turned off any built-in macOS shortcut." : "Turned back on:\n\(list(restored))")
+    default:
+        let clashing = Set(SystemShortcuts.clashes(with: configuredHotkeys()).map(\.id))
+        let rows = SystemShortcuts.known.map { s -> [String: Any] in
+            ["name": s.name, "on": SystemShortcuts.state(of: s).enabled, "clashesWithTrug": clashing.contains(s.id)]
+        }
+        if let data = try? JSONSerialization.data(withJSONObject: rows, options: [.prettyPrinted, .sortedKeys]) {
+            print(String(decoding: data, as: UTF8.self))
+        }
+    }
+    exit(0)
+}
+
 let args = Array(CommandLine.arguments.dropFirst())
 switch args.first {
 case nil:
@@ -162,6 +198,8 @@ case "setup":
     setup(timeout: args.count >= 2 ? (Double(args[1]) ?? 300) : 300)
 case "reload":
     post("reload")
+case "macos-shortcuts" where args.count >= 2 && ["status", "off", "on"].contains(args[1]):
+    macosShortcuts(args[1])
 case "login-item" where args.count >= 2 && ["on", "off"].contains(args[1]):
     if args[1] == "on" {
         do { try LoginItem.enable() } catch {

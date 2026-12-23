@@ -20,8 +20,8 @@ Everything runs on your Mac with Apple's Vision framework. Trug makes no network
 ```
 | Shortcut | What it does                               |
 | -------- | ------------------------------------------ |
-| ⇧⌘2      | Select a region, **copy** to the clipboard |
-| ⌥⇧⌘1     | Whole screen to the clipboard              |
+| ⇧⌘4      | Select a region, **copy** to the clipboard |
+| ⇧⌘5      | Select a region, copy its text             |
 ```
 
 That block is what you get on the clipboard after selecting a table like it on screen.
@@ -80,13 +80,25 @@ then choose **Quit & Reopen**. Nothing else is needed; shortcuts work without Ac
 
 | Shortcut | What it does |
 | -------- | ------------ |
-| ⇧⌘1      | Select a region, its text goes to the clipboard as Markdown |
-| ⇧⌘2      | Select a region, the image goes to the clipboard |
-| ⌥⇧⌘2     | Select a region, the image goes to the clipboard and is saved as a file |
-| ⌥⇧⌘1     | The whole screen (the one under the pointer) goes to the clipboard |
-| ⌥⇧⌘3     | The whole screen goes to the clipboard and is saved as a file |
+| ⇧⌘2      | Select a region, the image goes to the clipboard and is saved as a file |
+| ⇧⌘3      | The whole screen (the one under the pointer) goes to the clipboard and is saved as a file |
+| ⇧⌘4      | Select a region, the image goes to the clipboard |
+| ⇧⌘5      | Select a region, its text goes to the clipboard as Markdown |
 
 While selecting a region, press Space to pick a whole window instead.
+
+Copying the whole screen without saving a file is in Trug's menu, and macOS already does it
+on ⌃⇧⌘3.
+
+**These replace macOS's own screenshot shortcuts.** ⇧⌘3, ⇧⌘4 and ⇧⌘5 belong to macOS, which
+would swallow the key presses, so installing Trug turns off three built-in shortcuts: save the
+screen as a file, save a selected area as a file, and the screenshot and recording toolbar.
+The toolbar is still there: open the Screenshot app from Spotlight.
+
+- Undo at any time with `trug macos-shortcuts on`, or in **System Settings → Keyboard →
+  Keyboard Shortcuts → Screenshots**. Uninstalling Trug turns them back on.
+- To leave macOS untouched, install with `TRUG_KEEP_MACOS_SHORTCUTS=1 make install` and choose
+  other keys in the config.
 
 To change them, choose **Edit shortcuts…** from the menu-bar icon, edit
 `~/.config/trug/config.json`, then choose **Reload shortcuts** (or run `trug reload`):
@@ -94,11 +106,11 @@ To change them, choose **Edit shortcuts…** from the menu-bar icon, edit
 ```json
 {
   "hotkeys": {
-    "ocr": "cmd+shift+1",
-    "regionToClipboard": "cmd+shift+2",
-    "regionToClipboardAndFile": "cmd+shift+alt+2",
-    "screenToClipboard": "cmd+shift+alt+1",
-    "screenToClipboardAndFile": "cmd+shift+alt+3"
+    "regionToClipboardAndFile": "cmd+shift+2",
+    "screenToClipboardAndFile": "cmd+shift+3",
+    "regionToClipboard": "cmd+shift+4",
+    "ocr": "cmd+shift+5",
+    "screenToClipboard": ""
   },
   "saveFolder": ""
 }
@@ -108,8 +120,8 @@ To change them, choose **Edit shortcuts…** from the menu-bar icon, edit
   `space`, `return`, `tab`, `escape`).
 - An empty string removes a shortcut; the action stays in the menu.
 - `saveFolder` is where saved screenshots go. Empty means macOS's own screenshot folder.
-- To use ⇧⌘3, ⇧⌘4 or ⇧⌘5, first turn off the built-in ones under
-  **System Settings → Keyboard → Keyboard Shortcuts → Screenshots**.
+- After changing a shortcut to a key macOS also uses for screenshots, run
+  `trug macos-shortcuts off` so the key press reaches Trug.
 
 ## Command line
 
@@ -121,6 +133,7 @@ trug status               # the running app's state as JSON
 trug setup                # open the Screen Recording settings and wait until Trug is allowed
 trug reload               # re-read the config file
 trug login-item on|off    # start at login, or not
+trug macos-shortcuts status|off|on   # the built-in macOS screenshot shortcuts on the same keys
 ```
 
 It lives at `/Applications/Trug.app/Contents/MacOS/trug`. `trug --help` lists everything.

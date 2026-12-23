@@ -22,11 +22,14 @@ enum Action: String, CaseIterable {
 
     var defaultHotkey: String {
         switch self {
-        case .ocr: return "cmd+shift+1"
-        case .regionToClipboard: return "cmd+shift+2"
-        case .regionToClipboardAndFile: return "cmd+shift+alt+2"
-        case .screenToClipboard: return "cmd+shift+alt+1"
-        case .screenToClipboardAndFile: return "cmd+shift+alt+3"
+        // The keys people already use for screenshots. The installer turns off the three
+        // built-in macOS shortcuts on ⇧⌘3, ⇧⌘4 and ⇧⌘5 so that these reach Trug.
+        case .regionToClipboardAndFile: return "cmd+shift+2"
+        case .screenToClipboardAndFile: return "cmd+shift+3"
+        case .regionToClipboard: return "cmd+shift+4"
+        case .ocr: return "cmd+shift+5"
+        // No shortcut of its own: macOS already does this on ⌃⇧⌘3. It stays in the menu.
+        case .screenToClipboard: return ""
         }
     }
 }
