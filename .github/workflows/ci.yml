@@ -1,9 +1,27 @@
 name: CI
 
+# Changes that cannot affect the build (documentation, pictures, the two housekeeping workflows)
+# do not start a check: every check needs a Mac runner, and GitHub is short of those.
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "assets/**"
+      - "LICENSE"
+      - ".github/ISSUE_TEMPLATE/**"
+      - ".github/workflows/release-watchdog.yml"
+      - ".github/workflows/verify-release.yml"
   pull_request:
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "assets/**"
+      - "LICENSE"
+      - ".github/ISSUE_TEMPLATE/**"
+      - ".github/workflows/release-watchdog.yml"
+      - ".github/workflows/verify-release.yml"
 
 permissions:
   contents: read

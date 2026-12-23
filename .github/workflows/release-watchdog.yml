@@ -1,22 +1,38 @@
 name: Release watchdog
 
-# GitHub sometimes cancels a job that waited too long for a Mac runner (about fifteen minutes),
-# marks the run as failed, and does not retry it. This checks twice an hour and re-runs such
-# runs: the release build for the newest version tag, and the latest check and download test on
-# main. It runs on Linux, which is not affected by that queue.
+# GitHub is short of Mac runners. A job that no runner picks up within about fifteen minutes is
+# cancelled with "The job was not acquired by Runner of type hosted even after multiple
+# attempts", the run is reported as failed, and nothing retries it. Nothing was built or tested,
+# so it says nothing about the code.
+#
+# This re-runs such runs. It starts right after a check, release or download test ends without
+# success, and also twice an hour in case that start is missed. It runs on Linux, which is not
+# short of runners. A run where something really failed is left for a person.
 
 on:
+  workflow_run:
+    workflows: [CI, Release, Verify release]
+    types: [completed]
   schedule:
     - cron: "17,47 * * * *"
   workflow_dispatch:
 
 permissions:
   actions: write
+  checks: read
   contents: read
+
+concurrency:
+  group: release-watchdog
+  cancel-in-progress: false
 
 jobs:
   watchdog:
-    name: Re-run builds GitHub cancelled in the queue
+    name: Re-run jobs that never got a Mac runner
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion != 'success' &&
+       github.event.workflow_run.conclusion != 'skipped')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -24,12 +40,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          EVENT_WORKFLOW: ${{ github.event.workflow_run.path }}
+          EVENT_BRANCH: ${{ github.event.workflow_run.head_branch }}
         run: |
           problems=0
+          # Give up after this many attempts of one run, so a long shortage cannot loop for ever.
+          limit=40
 
-          # Re-runs the latest run of a workflow on a branch or tag if GitHub cancelled it.
-          # A run that really failed (tests, build) is left for a person, and so is one that
-          # keeps getting cancelled.
+          # Looks at the latest run of a workflow on a branch or tag. Only the latest: an older
+          # run was replaced by a newer one and must stay as it is.
           check() {
             workflow="$1"; ref="$2"
             run=$(gh run list --workflow "$workflow" --branch "$ref" --limit 1 \
@@ -42,40 +62,71 @@ jobs:
             # "|" keeps an empty field empty: a run that is still queued has no conclusion yet.
             IFS='|' read -r id status conclusion attempt <<< "$run"
             echo "$workflow on $ref: run $id status=$status conclusion=$conclusion attempt=$attempt"
-            if [ "$status" != "completed" ]; then
+            if [ "$status" != "completed" ] || [ "$conclusion" = "success" ] || [ "$conclusion" = "skipped" ]; then
               return 0
             fi
-            case "$conclusion" in
-              success | skipped)
-                ;;
-              cancelled | timed_out | startup_failure)
-                if [ "$attempt" -ge 8 ]; then
-                  echo "::error::$workflow on $ref was cancelled $attempt times. Needs a person."
-                  problems=1
-                else
-                  echo "Re-running $workflow run $id."
-                  gh run rerun "$id" --failed
-                fi
-                ;;
-              *)
+
+            # Sort the jobs that did not succeed: ones that never got a runner, and real failures.
+            starved=0; real=0
+            jobs=$(gh api "repos/$GH_REPO/actions/runs/$id/jobs?filter=latest&per_page=100" \
+              --jq '.jobs[] | select(.conclusion != "success" and .conclusion != "skipped") | "\(.id)|\(.conclusion)|\(.runner_name // "")|\(.name)"')
+            while IFS='|' read -r job jobconclusion runner name; do
+              [ -z "$job" ] && continue
+              note=$(gh api "repos/$GH_REPO/check-runs/$job/annotations" --jq '.[].message' 2>/dev/null || true)
+              if echo "$note" | grep -q "not acquired by Runner"; then
+                echo "  $name: no runner picked it up."
+                starved=$((starved + 1))
+              elif [ "$jobconclusion" = "cancelled" ] && [ -z "$runner" ]; then
+                echo "  $name: cancelled before it got a runner."
+                starved=$((starved + 1))
+              else
+                echo "  $name: $jobconclusion on runner '$runner'."
+                real=$((real + 1))
+              fi
+            done <<< "$jobs"
+
+            if [ "$real" -gt 0 ]; then
+              if [ "$conclusion" = "cancelled" ]; then
+                echo "  Cancelled while running. Left as it is."
+              else
                 echo "::error::$workflow on $ref ended with '$conclusion'. Needs a person."
                 problems=1
-                ;;
-            esac
+              fi
+            elif [ "$starved" -gt 0 ]; then
+              if [ "$attempt" -ge "$limit" ]; then
+                echo "::error::$workflow on $ref got no runner in $attempt attempts. Needs a person."
+                problems=1
+              else
+                echo "  Re-running run $id (attempt $attempt did not get a runner)."
+                gh run rerun "$id" --failed
+              fi
+            fi
           }
+
+          # The run that started this, if one did.
+          if [ "$EVENT" = "workflow_run" ] && [ -n "$EVENT_BRANCH" ]; then
+            check "$(basename "$EVENT_WORKFLOW")" "$EVENT_BRANCH"
+          fi
+
+          default=$(gh api "repos/$GH_REPO" --jq .default_branch)
 
           # The release for the newest version tag.
           tag=$(gh api "repos/$GH_REPO/git/matching-refs/tags/v" --jq '.[].ref' | sed 's|refs/tags/||' | sort -V | tail -n 1)
           if [ -z "$tag" ]; then
             echo "No version tags yet."
-          elif gh release view "$tag" >/dev/null 2>&1; then
-            echo "Release $tag is published."
+          elif published=$(gh release view "$tag" --json publishedAt --jq .publishedAt 2>/dev/null); then
+            echo "Release $tag is published ($published)."
+            # A release this workflow re-ran does not start the download test by itself.
+            tested=$(gh run list --workflow verify-release.yml --branch "$default" --limit 1 --json createdAt --jq '.[0].createdAt // ""')
+            if [ -z "$tested" ] || [[ "$tested" < "$published" ]]; then
+              echo "The download of $tag has not been tested yet. Starting the test."
+              gh workflow run verify-release.yml --ref "$default"
+            fi
           else
             check release.yml "$tag"
           fi
 
           # The latest check and the latest download test on the main branch.
-          default=$(gh api "repos/$GH_REPO" --jq .default_branch)
           check ci.yml "$default"
           check verify-release.yml "$default"
 
