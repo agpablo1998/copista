@@ -30,9 +30,9 @@ All notable changes to Trug are recorded here. The format follows
 - A reading that covers much less text than the others no longer gets a vote, which makes
   results repeatable.
 
-## [0.1.0] - 2026-12-19
+## 0.1.0 - 2026-12-19
 
-First public release, under the name Copista.
+First public release, under the name Copista. Its download was withdrawn after the rename.
 
 ### Added
 
@@ -49,5 +49,4 @@ First public release, under the name Copista.
 - Accuracy suite that scores recognition against rendered pages with known content.
 
 [Unreleased]: https://github.com/agpablo1998/trug/compare/v0.2.0...HEAD
-[0.2.0]: https://github.com/agpablo1998/trug/compare/v0.1.0...v0.2.0
-[0.1.0]: https://github.com/agpablo1998/trug/releases/tag/v0.1.0
+[0.2.0]: https://github.com/agpablo1998/trug/releases/tag/v0.2.0

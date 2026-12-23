@@ -32,7 +32,7 @@ make accuracy
 | symbols-holdout | `--symbols-holdout` | Unseen symbol tables, unruled tables, and controls |
 | symbols-holdout-b | `--symbols-holdout-b` | A second unseen set, written after the first was used for fixes |
 
-## Results for 0.1.0
+## Results for 0.2.0
 
 | Set | Pages passed | Table cells | Prose | Other |
 | --- | ------------ | ----------- | ----- | ----- |
