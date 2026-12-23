@@ -67,9 +67,10 @@ put both summaries in the pull request.
 
 Two workflows look after releases without anyone watching:
 
-- **Release watchdog** runs twice an hour. If the newest tag has no release because GitHub
-  cancelled the build while it waited for a Mac runner, it re-runs the build. A build that
-  really failed is left for a person and shows as a failed watchdog run.
+- **Release watchdog** runs twice an hour. GitHub cancels a job that waits about fifteen minutes
+  for a Mac runner and reports the run as failed, although nothing was built. The watchdog
+  re-runs those: the release build for the newest tag, and the latest check and download test
+  on main. A run that really failed is left for a person and shows as a failed watchdog run.
 - **Verify release** runs after each release and once a week. It installs the published
   download with `scripts/install-release.sh` and checks that it is the latest version, that its
   signature and attestation verify, and that it can read text.
