@@ -1,4 +1,4 @@
-# Copista: common tasks. `make help` lists them.
+# Trug: common tasks. `make help` lists them.
 
 # `swift test` needs Xcode's test frameworks. With only Apple's Command Line Tools installed
 # they exist but are not on the default search path, so point at them.
@@ -9,7 +9,7 @@ TEST_FLAGS := -Xswiftc -F -Xswiftc $(CLT_FRAMEWORKS) -Xlinker -F -Xlinker $(CLT_
 	-Xlinker -rpath -Xlinker $(CLT_FRAMEWORKS) -Xlinker -L -Xlinker $(CLT_LIB) -Xlinker -rpath -Xlinker $(CLT_LIB)
 endif
 
-BIN = $(shell swift build -c release --show-bin-path)/copista
+BIN = $(shell swift build -c release --show-bin-path)/trug
 ACCURACY_DIR ?= .build/accuracy
 
 .PHONY: help build test app install uninstall status accuracy clean
@@ -23,7 +23,7 @@ build: ## Compile the command-line binary
 test: ## Run the unit tests
 	swift test $(TEST_FLAGS)
 
-app: ## Build dist/Copista.app
+app: ## Build dist/Trug.app
 	scripts/build-app.sh
 
 install: ## Build, install to /Applications, start it and start at login
@@ -33,8 +33,8 @@ uninstall: ## Stop and remove the app (settings are kept)
 	scripts/uninstall.sh
 
 status: ## Print the installed app's state as JSON
-	@if [ -x /Applications/Copista.app/Contents/MacOS/copista ]; then /Applications/Copista.app/Contents/MacOS/copista status; \
-	else "$(HOME)/Applications/Copista.app/Contents/MacOS/copista" status; fi
+	@if [ -x /Applications/Trug.app/Contents/MacOS/trug ]; then /Applications/Trug.app/Contents/MacOS/trug status; \
+	else "$(HOME)/Applications/Trug.app/Contents/MacOS/trug" status; fi
 
 accuracy: build ## Score text capture against rendered pages with known content (needs Google Chrome)
 	@for set in "" --holdout --languages --styles --styles-holdout --symbols --symbols-holdout --symbols-holdout-b; do \

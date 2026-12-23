@@ -1,14 +1,38 @@
 # Changelog
 
-All notable changes to Copista are recorded here. The format follows
+All notable changes to Trug are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-23
+
+### Changed
+
+- **Renamed from Copista to Trug.** Another product already uses the name Copista. A trug is the
+  shallow basket a gardener carries to gather what they pick.
+  - The app is now `Trug.app`, the command is `trug`, and settings live in `~/.config/trug`.
+  - Installing 0.2.0 removes a 0.1.0 Copista install and carries its settings over. macOS treats
+    Trug as a new app, so Screen Recording has to be allowed once more: run `trug setup`.
+  - Release downloads are now `Trug.zip` and `Trug.zip.sha256`.
+- The app installs to `/Applications` when it is writable, and only one copy is kept on the Mac.
+
+### Added
+
+- `trug setup`: opens the Screen Recording settings, waits for the switch, restarts the app.
+- `scripts/install-release.sh`: installs the released app without building it, after checking
+  its checksum and build attestation.
+
+### Fixed
+
+- A table's header row is no longer left outside the table.
+- A reading that covers much less text than the others no longer gets a vote, which makes
+  results repeatable.
+
 ## [0.1.0] - 2026-12-19
 
-First public release.
+First public release, under the name Copista.
 
 ### Added
 
@@ -19,11 +43,11 @@ First public release.
   - Bold and italic are detected from stroke width and slant.
   - Key symbols, arrows and marks (⌘ ⇧ ⌥ ⌃ ⏎ ↩ ⌫ ⌦ ⎋ ⇪ ← ↑ ↓ ✓ ✗ ★ ☆ ≠ ±) are read by shape.
   - Three readings at different scales are voted word by word.
-- Command line: `copista ocr`, `status`, `setup`, `reload`, `login-item`.
-- Two installers: `make install` (from source) and `scripts/install-release.sh` (released app).
-- Shortcuts and save folder configurable in `~/.config/copista/config.json`.
+- Command line: `ocr`, `status`, `reload`, `login-item`.
+- Shortcuts and save folder configurable in `~/.config/trug/config.json`.
 - "Start at login" and "Save last text capture as a bad example" in the menu.
 - Accuracy suite that scores recognition against rendered pages with known content.
 
-[Unreleased]: https://github.com/agpablo1998/copista/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/agpablo1998/copista/releases/tag/v0.1.0
+[Unreleased]: https://github.com/agpablo1998/trug/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/agpablo1998/trug/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/agpablo1998/trug/releases/tag/v0.1.0

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Ground-truth validation for copista OCR.
+"""Ground-truth validation for trug OCR.
 
 Renders HTML fixtures with known content to PNG using headless Chrome (an
-independent rendering path), runs `copista ocr` on each, and scores the output
+independent rendering path), runs `trug ocr` on each, and scores the output
 against the known truth: table shape, cell-exact rate, and character accuracy.
 
-Usage: validate.py <copista-binary> <work-dir> [--holdout | --languages | --styles | --styles-holdout | --symbols | --symbols-holdout | --symbols-holdout-b]
+Usage: validate.py <trug-binary> <work-dir> [--holdout | --languages | --styles | --styles-holdout | --symbols | --symbols-holdout | --symbols-holdout-b]
 """
 import html, json, os, pathlib, re, subprocess, sys, unicodedata
 

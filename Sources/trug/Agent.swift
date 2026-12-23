@@ -36,7 +36,7 @@ struct Config {
     var saveFolder: String? = nil
 
     static var url: URL {
-        FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".config/copista/config.json")
+        FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".config/trug/config.json")
     }
 
     static func load() -> Config {
@@ -209,7 +209,7 @@ final class Agent: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func applicationDidFinishLaunching(_ note: Notification) {
         Agent.shared = self
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        statusItem.button?.image = NSImage(systemSymbolName: "camera.viewfinder", accessibilityDescription: "Copista")
+        statusItem.button?.image = NSImage(systemSymbolName: "camera.viewfinder", accessibilityDescription: "Trug")
         let menu = NSMenu()
         menu.delegate = self
         statusItem.menu = menu
@@ -218,30 +218,30 @@ final class Agent: NSObject, NSApplicationDelegate, NSMenuDelegate {
         registerHotkeys()
         if !CGPreflightScreenCaptureAccess() { CGRequestScreenCaptureAccess() }
         warmUp()
-        // `copista ocr-clip <image>` asks the running agent to OCR a file to the clipboard.
+        // `trug ocr-clip <image>` asks the running agent to OCR a file to the clipboard.
         // (Screen captures are deliberately not triggerable this way.)
         let center = DistributedNotificationCenter.default()
-        center.addObserver(forName: Notification.Name("\(copistaBundleID).ocr-file"), object: nil, queue: .main) { note in
+        center.addObserver(forName: Notification.Name("\(trugBundleID).ocr-file"), object: nil, queue: .main) { note in
             guard let path = note.object as? String, !self.busy else { return }
             self.busy = true
             self.runOCR(URL(fileURLWithPath: path), deleteAfter: false)
         }
-        // `copista reload` and `copista status`, so the app can be set up and checked without its menu.
-        center.addObserver(forName: Notification.Name("\(copistaBundleID).reload"), object: nil, queue: .main) { _ in
+        // `trug reload` and `trug status`, so the app can be set up and checked without its menu.
+        center.addObserver(forName: Notification.Name("\(trugBundleID).reload"), object: nil, queue: .main) { _ in
             self.reloadConfig()
         }
-        center.addObserver(forName: Notification.Name("\(copistaBundleID).status"), object: nil, queue: .main) { _ in
+        center.addObserver(forName: Notification.Name("\(trugBundleID).status"), object: nil, queue: .main) { _ in
             self.writeStatus()
         }
         writeStatus()
-        if firstRun { Toast.show("Copista is running: see the camera icon in the menu bar", symbol: "camera.viewfinder") }
+        if firstRun { Toast.show("Trug is running: see the camera icon in the menu bar", symbol: "camera.viewfinder") }
     }
 
-    /// Records what is working in ~/.config/copista/status.json, for troubleshooting.
+    /// Records what is working in ~/.config/trug/status.json, for troubleshooting.
     private func writeStatus(lastOCRms: Int? = nil) {
         var status: [String: Any] = [
             "updated": ISO8601DateFormatter().string(from: Date()),
-            "version": copistaVersion,
+            "version": trugVersion,
             "pid": Int(ProcessInfo.processInfo.processIdentifier),
             "startsAtLogin": LoginItem.isEnabled,
             "screenRecordingAllowed": CGPreflightScreenCaptureAccess(),
@@ -307,7 +307,7 @@ final class Agent: NSObject, NSApplicationDelegate, NSMenuDelegate {
             menu.addItem(item)
         }
         menu.addItem(.separator())
-        let quit = NSMenuItem(title: "Quit Copista", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "")
+        let quit = NSMenuItem(title: "Quit Trug", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "")
         menu.addItem(quit)
     }
 
@@ -317,7 +317,7 @@ final class Agent: NSObject, NSApplicationDelegate, NSMenuDelegate {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { self.perform(a) }
     }
 
-    /// Writes the last text capture and its result to ~/.config/copista/reports.
+    /// Writes the last text capture and its result to ~/.config/trug/reports.
     @objc private func saveBadExample() {
         guard let last = lastCapture else { return }
         let folder = Config.url.deletingLastPathComponent().appendingPathComponent("reports")
@@ -406,7 +406,7 @@ final class Agent: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard !busy else { return }
         guard CGPreflightScreenCaptureAccess() else {
             CGRequestScreenCaptureAccess()
-            Toast.show("Allow Screen Recording for Copista first", symbol: "exclamationmark.triangle.fill")
+            Toast.show("Allow Screen Recording for Trug first", symbol: "exclamationmark.triangle.fill")
             return
         }
         busy = true
@@ -448,7 +448,7 @@ final class Agent: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 Toast.show("Copied and saved to \(folder.lastPathComponent)")
             }
         case .ocr:
-            let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("copista-\(UUID().uuidString).png")
+            let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("trug-\(UUID().uuidString).png")
             screencapture(["-i", "-x", "-t", "png", tmp.path]) {
                 guard FileManager.default.fileExists(atPath: tmp.path) else { self.busy = false; return }
                 self.runOCR(tmp, deleteAfter: true)
@@ -491,7 +491,7 @@ func runAgent() -> Never {
     // One copy only: a second one would fight over the shortcuts. Exit code 0, so launchd
     // does not start it again.
     let me = ProcessInfo.processInfo.processIdentifier
-    if NSRunningApplication.runningApplications(withBundleIdentifier: copistaBundleID).contains(where: { $0.processIdentifier != me }) {
+    if NSRunningApplication.runningApplications(withBundleIdentifier: trugBundleID).contains(where: { $0.processIdentifier != me }) {
         exit(0)
     }
     let app = NSApplication.shared

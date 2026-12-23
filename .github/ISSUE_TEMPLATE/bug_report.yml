@@ -15,13 +15,13 @@ body:
       label: Bad example (for wrong text captures)
       description: >
         Right after the capture, choose "Save last text capture as a bad example" from the menu-bar
-        icon and attach the two files from ~/.config/copista/reports/. Check the image for anything
+        icon and attach the two files from ~/.config/trug/reports/. Check the image for anything
         private first; crop or redact it if needed.
   - type: textarea
     id: status
     attributes:
-      label: Output of `copista status`
-      description: Run /Applications/Copista.app/Contents/MacOS/copista status and paste the result.
+      label: Output of `trug status`
+      description: Run /Applications/Trug.app/Contents/MacOS/trug status and paste the result.
       render: json
   - type: input
     id: macos

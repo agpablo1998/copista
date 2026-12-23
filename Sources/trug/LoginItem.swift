@@ -5,7 +5,7 @@ import Foundation
 enum LoginItem {
     static var plistURL: URL {
         FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent("Library/LaunchAgents/\(copistaBundleID).plist")
+            .appendingPathComponent("Library/LaunchAgents/\(trugBundleID).plist")
     }
 
     static var isEnabled: Bool { FileManager.default.fileExists(atPath: plistURL.path) }
@@ -17,19 +17,19 @@ enum LoginItem {
     static func enable() throws {
         guard !isTranslocated else {
             throw NSError(
-                domain: copistaBundleID, code: 1,
-                userInfo: [NSLocalizedDescriptionKey: "Move Copista to the Applications folder and open it from there first."])
+                domain: trugBundleID, code: 1,
+                userInfo: [NSLocalizedDescriptionKey: "Move Trug to the Applications folder and open it from there first."])
         }
         let executable = Bundle.main.executablePath ?? CommandLine.arguments[0]
         let plist: [String: Any] = [
-            "Label": copistaBundleID,
+            "Label": trugBundleID,
             "ProgramArguments": [executable],
             "RunAtLoad": true,
             // Restart after a crash, but not after Quit (exit code 0).
             "KeepAlive": ["SuccessfulExit": false],
             "LimitLoadToSessionType": "Aqua",
             "ProcessType": "Interactive",
-            "AssociatedBundleIdentifiers": copistaBundleID,
+            "AssociatedBundleIdentifiers": trugBundleID,
         ]
         try FileManager.default.createDirectory(at: plistURL.deletingLastPathComponent(), withIntermediateDirectories: true)
         try PropertyListSerialization.data(fromPropertyList: plist, format: .xml, options: 0).write(to: plistURL)

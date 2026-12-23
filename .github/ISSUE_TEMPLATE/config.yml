@@ -1,5 +1,5 @@
 blank_issues_enabled: true
 contact_links:
   - name: Security problem
-    url: https://github.com/agpablo1998/copista/security/advisories/new
+    url: https://github.com/agpablo1998/trug/security/advisories/new
     about: Please report security problems privately, not in a public issue.

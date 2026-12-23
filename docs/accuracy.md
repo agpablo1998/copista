@@ -3,7 +3,7 @@
 ## Method
 
 `Tests/accuracy/validate.py` renders HTML pages with known content in headless Google Chrome,
-saves each as an image cropped like a region capture, reads it with `copista ocr`, and compares
+saves each as an image cropped like a region capture, reads it with `trug ocr`, and compares
 the Markdown with the truth:
 
 - **Tables:** a cell counts only if its text matches exactly.

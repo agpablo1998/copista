@@ -1,7 +1,7 @@
 import AppKit
 import Testing
 
-@testable import copista
+@testable import trug
 
 // Fast checks of the pure logic, plus two end-to-end reads of text drawn in memory.
 // Recognition quality is measured separately: see Tests/accuracy/validate.py.
@@ -78,7 +78,7 @@ import Testing
     }
 
     @Test func versionIsSemantic() {
-        #expect(copistaVersion.range(of: #"^\d+\.\d+\.\d+$"#, options: .regularExpression) != nil)
+        #expect(trugVersion.range(of: #"^\d+\.\d+\.\d+$"#, options: .regularExpression) != nil)
     }
 }
 

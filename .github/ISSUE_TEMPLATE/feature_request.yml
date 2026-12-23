@@ -1,5 +1,5 @@
 name: Feature request
-description: Suggest something Copista should do
+description: Suggest something Trug should do
 labels: [enhancement]
 body:
   - type: textarea
@@ -17,6 +17,6 @@ body:
     id: scope
     attributes:
       label: Scope
-      description: Copista stays on-device, with no network code and no third-party dependencies.
+      description: Trug stays on-device, with no network code and no third-party dependencies.
       options:
         - label: This fits within that

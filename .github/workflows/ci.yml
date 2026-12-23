@@ -31,15 +31,15 @@ jobs:
         run: make app
       - name: Check the app
         run: |
-          dist/Copista.app/Contents/MacOS/copista --version
-          codesign --verify --deep --strict dist/Copista.app
-          plutil -lint dist/Copista.app/Contents/Info.plist
+          dist/Trug.app/Contents/MacOS/trug --version
+          codesign --verify --deep --strict dist/Trug.app
+          plutil -lint dist/Trug.app/Contents/Info.plist
       - name: Zip the app
-        run: ditto -c -k --keepParent dist/Copista.app Copista.zip
+        run: ditto -c -k --keepParent dist/Trug.app Trug.zip
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Copista-app
-          path: Copista.zip
+          name: Trug-app
+          path: Trug.zip
           retention-days: 14
 
   lint:

@@ -1,16 +1,16 @@
 #!/bin/bash
-# Optional, for people who rebuild Copista often.
+# Optional, for people who rebuild Trug often.
 #
-# Creates a self-signed code-signing certificate, "Copista Local Signing", in your login keychain
+# Creates a self-signed code-signing certificate, "Trug Local Signing", in your login keychain
 # and tells the build to use it. macOS then ties the Screen Recording permission to the
 # certificate instead of to one exact build, so rebuilding no longer asks for it again.
 #
-# Trade-off: anything signed with this certificate under Copista's identifier inherits that
+# Trade-off: anything signed with this certificate under Trug's identifier inherits that
 # permission. The private key stays in your keychain. To undo, delete the certificate in
-# Keychain Access (login > My Certificates) and remove ~/.config/copista/signing-identity.
+# Keychain Access (login > My Certificates) and remove ~/.config/trug/signing-identity.
 set -euo pipefail
 
-NAME="Copista Local Signing"
+NAME="Trug Local Signing"
 if security find-certificate -c "$NAME" >/dev/null 2>&1; then
   echo "Certificate \"$NAME\" already exists."
 else
@@ -36,6 +36,6 @@ CNF
   security import "$WORK/id.p12" -k "$HOME/Library/Keychains/login.keychain-db" -P "$PASS" -T /usr/bin/codesign
   echo "Created certificate \"$NAME\" in your login keychain."
 fi
-mkdir -p "$HOME/.config/copista"
-echo "$NAME" > "$HOME/.config/copista/signing-identity"
+mkdir -p "$HOME/.config/trug"
+echo "$NAME" > "$HOME/.config/trug/signing-identity"
 echo "Builds will now be signed with it. Run scripts/install.sh, then allow Screen Recording once more."

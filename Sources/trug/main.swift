@@ -2,31 +2,31 @@ import AppKit
 import Foundation
 
 let usage = """
-    Copista \(copistaVersion): screenshots to the clipboard, and on-screen text and tables to Markdown.
+    Trug \(trugVersion): screenshots to the clipboard, and on-screen text and tables to Markdown.
 
     USAGE
-      copista                     Run the menu-bar app (normally started by Copista.app or at login).
-      copista ocr <image>         Print the text of an image file as Markdown. Tables become Markdown
+      trug                     Run the menu-bar app (normally started by Trug.app or at login).
+      trug ocr <image>         Print the text of an image file as Markdown. Tables become Markdown
                                   tables; bold, italic and key symbols are kept. Runs on-device.
-      copista ocr-clip <image>    Ask the running app to read an image file to the clipboard.
-      copista status              Print the running app's state as JSON.
+      trug ocr-clip <image>    Ask the running app to read an image file to the clipboard.
+      trug status              Print the running app's state as JSON.
                                   Exit code: 0 ready, 1 not running, 2 Screen Recording not allowed.
-      copista setup [seconds]     Finish a new install: open the Screen Recording settings, wait
-                                  (5 minutes by default) for the person at the Mac to turn Copista
+      trug setup [seconds]     Finish a new install: open the Screen Recording settings, wait
+                                  (5 minutes by default) for the person at the Mac to turn Trug
                                   on, restart the app and report. Same exit codes as status.
-      copista reload              Tell the running app to re-read ~/.config/copista/config.json.
-      copista login-item on|off   Start, or stop starting, the app at login.
-      copista --version
-      copista --help
+      trug reload              Tell the running app to re-read ~/.config/trug/config.json.
+      trug login-item on|off   Start, or stop starting, the app at login.
+      trug --version
+      trug --help
 
     FILES
-      ~/.config/copista/config.json   Shortcuts and save folder.
-      ~/.config/copista/status.json   What the running app last reported.
+      ~/.config/trug/config.json   Shortcuts and save folder.
+      ~/.config/trug/status.json   What the running app last reported.
     """
 
 func post(_ name: String, object: String? = nil) {
     DistributedNotificationCenter.default().postNotificationName(
-        Notification.Name("\(copistaBundleID).\(name)"), object: object, userInfo: nil, deliverImmediately: true)
+        Notification.Name("\(trugBundleID).\(name)"), object: object, userInfo: nil, deliverImmediately: true)
 }
 
 /// Asks the running app to refresh status.json and reads it back. The app answering is the
@@ -50,11 +50,11 @@ func queryApp() -> (running: Bool, allowed: Bool, report: [String: Any]) {
 }
 
 let permissionHelp =
-    "Turn on Copista under System Settings > Privacy & Security > Screen & System Audio Recording. Only the person at the Mac can do this."
+    "Turn on Trug under System Settings > Privacy & Security > Screen & System Audio Recording. Only the person at the Mac can do this."
 
 func printStatus(_ state: (running: Bool, allowed: Bool, report: [String: Any])) -> Int32 {
     var out: [String: Any] = [
-        "cliVersion": copistaVersion,
+        "cliVersion": trugVersion,
         "running": state.running,
         "screenRecordingAllowed": state.allowed,
         "startsAtLogin": LoginItem.isEnabled,
@@ -63,7 +63,7 @@ func printStatus(_ state: (running: Bool, allowed: Bool, report: [String: Any]))
     if state.running {
         for key in ["version", "pid", "hotkeysRegistered", "hotkeysUnavailable"] { out[key] = state.report[key] }
     } else {
-        out["hint"] = "Start it with: open -a Copista"
+        out["hint"] = "Start it with: open -a Trug"
     }
     out["needsHuman"] = state.running && !state.allowed ? [permissionHelp] : []
     if let data = try? JSONSerialization.data(withJSONObject: out, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]) {
@@ -76,7 +76,7 @@ func printStatus(_ state: (running: Bool, allowed: Bool, report: [String: Any]))
 func restartApp() {
     let kick = Process()
     kick.executableURL = URL(fileURLWithPath: "/bin/launchctl")
-    kick.arguments = ["kickstart", "-k", "gui/\(getuid())/\(copistaBundleID)"]
+    kick.arguments = ["kickstart", "-k", "gui/\(getuid())/\(trugBundleID)"]
     kick.standardOutput = FileHandle.nullDevice
     kick.standardError = FileHandle.nullDevice
     if (try? kick.run()) != nil {
@@ -85,7 +85,7 @@ func restartApp() {
     }
     // Not started by the login item: quit and reopen it as an ordinary app.
     let me = ProcessInfo.processInfo.processIdentifier
-    for app in NSRunningApplication.runningApplications(withBundleIdentifier: copistaBundleID) where app.processIdentifier != me {
+    for app in NSRunningApplication.runningApplications(withBundleIdentifier: trugBundleID) where app.processIdentifier != me {
         let bundle = app.bundleURL
         app.terminate()
         Thread.sleep(forTimeInterval: 1)
@@ -104,7 +104,7 @@ func setup(timeout: TimeInterval) -> Never {
     func note(_ s: String) { FileHandle.standardError.write(Data((s + "\n").utf8)) }
     var state = queryApp()
     if !state.running {
-        note("Copista is not running: starting it.")
+        note("Trug is not running: starting it.")
         restartApp()
         Thread.sleep(forTimeInterval: 3)
         state = queryApp()
@@ -137,7 +137,7 @@ switch args.first {
 case nil:
     runAgent()
 case "--version", "-v":
-    print("Copista \(copistaVersion)")
+    print("Trug \(trugVersion)")
 case "--help", "-h", "help":
     print(usage)
 case "ocr" where args.count >= 2:

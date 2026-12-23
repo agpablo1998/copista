@@ -49,9 +49,9 @@ private func threshold(_ c: Character) -> Float {
 }
 
 private let gridN = 16
-private let inkLevel = ProcessInfo.processInfo.environment["COPISTA_INKLEVEL"].flatMap(Double.init) ?? 0.4
-private let symbolDebug = ProcessInfo.processInfo.environment["COPISTA_SYMDEBUG"] ?? ""
-private let thresholdOverride = ProcessInfo.processInfo.environment["COPISTA_SYMTHRESHOLD"].flatMap(Float.init)
+private let inkLevel = ProcessInfo.processInfo.environment["TRUG_INKLEVEL"].flatMap(Double.init) ?? 0.4
+private let symbolDebug = ProcessInfo.processInfo.environment["TRUG_SYMDEBUG"] ?? ""
+private let thresholdOverride = ProcessInfo.processInfo.environment["TRUG_SYMTHRESHOLD"].flatMap(Float.init)
 
 private struct Glyph {
     var x0: Int, y0: Int, x1: Int, y1: Int  // x1, y1 exclusive; y grows downward
@@ -538,13 +538,13 @@ private func median(_ v: [Int]) -> Int { v.isEmpty ? 0 : v.sorted()[v.count / 2]
 func substituteSymbols(in image: CGImage, grayPixels px: [UInt8]) -> (image: CGImage, runs: [SymbolRun]) {
     let w = image.width, h = image.height
     let env = ProcessInfo.processInfo.environment
-    guard env["COPISTA_NOSYMBOLS"] == nil, w >= 8, h >= 8, px.count == w * h else { return (image, []) }
+    guard env["TRUG_NOSYMBOLS"] == nil, w >= 8, h >= 8, px.count == w * h else { return (image, []) }
     let t0 = Date()
     warmSymbolTemplates()
     let t1 = Date()
     let seg = segment(px, w, h)
     let t2 = Date()
-    if let path = env["COPISTA_INKDUMP"] {
+    if let path = env["TRUG_INKDUMP"] {
         var d = seg.diff
         d.withUnsafeMutableBytes { buf in
             if let c = CGContext(data: buf.baseAddress, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w, space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue), let im = c.makeImage(),
@@ -554,7 +554,7 @@ func substituteSymbols(in image: CGImage, grayPixels px: [UInt8]) -> (image: CGI
             }
         }
     }
-    var (found, others) = classify(seg, debug: env["COPISTA_SYMDEBUG"] != nil)
+    var (found, others) = classify(seg, debug: env["TRUG_SYMDEBUG"] != nil)
     // Filled or outline star: compare the centre with the pixels just outside the glyph. The
     // background estimate is not used here, since it can mistake a row of solid stars for background.
     for i in found.indices where found[i].ch == "★" || found[i].ch == "☆" {
@@ -574,7 +574,7 @@ func substituteSymbols(in image: CGImage, grayPixels px: [UInt8]) -> (image: CGI
         }
         if n > 0, peak > 0 { found[i].ch = Double(centre) / Double(n) > 0.5 * Double(peak) ? "★" : "☆" }
     }
-    if env["COPISTA_TIMING"] != nil {
+    if env["TRUG_TIMING"] != nil {
         let ms = { (a: Date, b: Date) in Int(b.timeIntervalSince(a) * 1000) }
         FileHandle.standardError.write(Data("TIMING templates \(ms(t0, t1)) ms (\(TemplateStore.shared.groups.count) groups), segment \(ms(t1, t2)) ms (\(seg.glyphs.count) glyphs), classify \(ms(t2, Date())) ms\n".utf8))
     }
@@ -667,7 +667,7 @@ func substituteSymbols(in image: CGImage, grayPixels px: [UInt8]) -> (image: CGI
             if g.x1 <= x0 + 1 { gapBefore = min(gapBefore, x0 - g.x1) }
         }
         let scaleRef = Double(max(bottom - top, run.map(\.glyph.h).max() ?? 0, 6))
-        if env["COPISTA_SYMDEBUG"] != nil {
+        if env["TRUG_SYMDEBUG"] != nil {
             FileHandle.standardError.write(Data("RUN \(String(run.map(\.ch))) run y \(y0)..<\(y1) x \(x0)..<\(x1) band \(top)..<\(bottom) near \(near.map { "\($0.x0),\($0.y0) \($0.w)x\($0.h)" }) gapBefore \(gapBefore) gapAfter \(gapAfter)\n".utf8))
         }
         out.append(
@@ -705,7 +705,7 @@ func substituteSymbols(in image: CGImage, grayPixels px: [UInt8]) -> (image: CGI
         }
     }
     guard let result = ctx.makeImage() else { return (image, []) }
-    if let path = env["COPISTA_SYMDUMP"] {
+    if let path = env["TRUG_SYMDUMP"] {
         if let dest = CGImageDestinationCreateWithURL(URL(fileURLWithPath: path) as CFURL, "public.png" as CFString, 1, nil) {
             CGImageDestinationAddImage(dest, result, nil)
             CGImageDestinationFinalize(dest)

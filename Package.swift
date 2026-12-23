@@ -2,11 +2,11 @@
 import PackageDescription
 
 let package = Package(
-    name: "copista",
+    name: "trug",
     platforms: [.macOS(.v26)],
     targets: [
-        .executableTarget(name: "copista", path: "Sources/copista"),
-        .testTarget(name: "CopistaTests", dependencies: ["copista"], path: "Tests/CopistaTests"),
+        .executableTarget(name: "trug", path: "Sources/trug"),
+        .testTarget(name: "TrugTests", dependencies: ["trug"], path: "Tests/TrugTests"),
     ],
     swiftLanguageModes: [.v5]
 )

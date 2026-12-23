@@ -1,9 +1,9 @@
-# Contributing to Copista
+# Contributing to Trug
 
 Thanks for helping. The most useful contributions, in order:
 
 1. **A capture that came out wrong**, with the image. Choose "Save last text capture as a bad
-   example" from the menu and attach the two files from `~/.config/copista/reports/` to a bug
+   example" from the menu and attach the two files from `~/.config/trug/reports/` to a bug
    report. Look at the image first and crop or redact anything private.
 2. Fixes to recognition, with the accuracy numbers before and after.
 3. Everything else: features, documentation, tests.
@@ -13,11 +13,11 @@ Thanks for helping. The most useful contributions, in order:
 You need macOS 26 and Apple's Command Line Tools (`xcode-select --install`). Xcode works too.
 
 ```bash
-git clone https://github.com/agpablo1998/copista.git
-cd copista
+git clone https://github.com/agpablo1998/trug.git
+cd trug
 make build     # compile
 make test      # unit tests
-make app       # dist/Copista.app
+make app       # dist/Trug.app
 make install   # install your build and start it
 ```
 
@@ -46,7 +46,7 @@ put both summaries in the pull request.
 
 ## Ground rules
 
-- No network code and no third-party dependencies. Copista's privacy claim depends on that.
+- No network code and no third-party dependencies. Trug's privacy claim depends on that.
 - Screen captures start only from the user's own shortcut or menu click.
 - Keep the app small and quick: a text capture should stay under half a second on Apple silicon.
 - Swift 5 language mode, four-space indent. Comments say why, not what.
@@ -60,7 +60,7 @@ put both summaries in the pull request.
 
 ## Releasing (maintainers)
 
-1. Set the version in `Sources/copista/Version.swift` and move "Unreleased" to a dated section
+1. Set the version in `Sources/trug/Version.swift` and move "Unreleased" to a dated section
    in `CHANGELOG.md`.
 2. Commit, then tag: `git tag v0.2.0 && git push origin main v0.2.0`.
 3. The release workflow builds the app, zips it, and publishes a GitHub release with a checksum.

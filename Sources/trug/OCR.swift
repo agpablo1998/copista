@@ -85,7 +85,7 @@ private func scaled(_ image: CGImage, by scale: Double) -> CGImage {
 /// Recognition errors depend on glyph size, and differ from one scale to the next.
 /// Reading the image at three scales and voting removes most of them.
 private func passScales(for image: CGImage) -> [Double] {
-    if let f = ProcessInfo.processInfo.environment["COPISTA_SCALES"] {
+    if let f = ProcessInfo.processInfo.environment["TRUG_SCALES"] {
         let v = f.split(separator: ",").compactMap { Double($0) }
         if !v.isEmpty { return v }
     }
@@ -341,7 +341,7 @@ private func analyze(_ image: CGImage, debug: Bool) async throws -> [Block] {
         }
         if debug { FileHandle.standardError.write(Data(debugDump(doc).utf8)) }
     }
-    if ProcessInfo.processInfo.environment["COPISTA_NOGRID"] == nil {
+    if ProcessInfo.processInfo.environment["TRUG_NOGRID"] == nil {
         // Whole paragraphs as cells first (cells that wrap), then single lines as cells
         // (Vision sometimes merges the cells of two rows into one paragraph).
         let aspect = Double(image.width) / Double(max(1, image.height))
@@ -1346,14 +1346,14 @@ func recognizeMarkdown(image original: CGImage, debug: Bool = false) async throw
     var merged = try await runPasses(image, debug: debug)
     let tOCR = Date()
     defer {
-        if env["COPISTA_TIMING"] != nil {
+        if env["TRUG_TIMING"] != nil {
             let ms = { (a: Date, b: Date) in Int(b.timeIntervalSince(a) * 1000) }
             FileHandle.standardError.write(Data("TIMING symbols \(ms(tStart, tSym)) ms, vision \(ms(tSym, tOCR)) ms, styles+render \(ms(tOCR, Date())) ms\n".utf8))
         }
     }
-    if env["COPISTA_NOSTYLE"] == nil, let gray {
+    if env["TRUG_NOSTYLE"] == nil, let gray {
         merged = measureStyles(merged, on: gray)
-        if env["COPISTA_STYLEDEBUG"] != nil {
+        if env["TRUG_STYLEDEBUG"] != nil {
             for t in allTokens(merged) {
                 let w = t.weight.map { String(format: "%.4f", $0) } ?? "-"
                 let s = t.slant.map { String(format: "%.0f", $0) } ?? "-"

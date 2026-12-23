@@ -1,21 +1,21 @@
 <p align="center">
-  <img src="assets/copista-logo.png" alt="Copista" width="520">
+  <img src="assets/trug-logo.png" alt="Trug" width="520">
 </p>
 
 <p align="center">
-  <a href="https://github.com/agpablo1998/copista/actions/workflows/ci.yml"><img src="https://github.com/agpablo1998/copista/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://github.com/agpablo1998/copista/releases/latest"><img src="https://img.shields.io/github/v/release/agpablo1998/copista" alt="Latest release"></a>
+  <a href="https://github.com/agpablo1998/trug/actions/workflows/ci.yml"><img src="https://github.com/agpablo1998/trug/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/agpablo1998/trug/releases/latest"><img src="https://img.shields.io/github/v/release/agpablo1998/trug" alt="Latest release"></a>
   <img src="https://img.shields.io/badge/macOS-26%2B-blue" alt="macOS 26 or later">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-green" alt="MIT licence"></a>
 </p>
 
-Copista is a small macOS menu-bar app with two jobs:
+Trug is a small macOS menu-bar app with two jobs:
 
 1. **Screenshots go straight to the clipboard**, ready to paste, instead of piling up as files.
 2. **Text on screen becomes Markdown.** Select a region and its text is on the clipboard. Tables
    come out as Markdown tables, bold and italic are kept, and key symbols such as ⌘ ⇧ ⌥ are read.
 
-Everything runs on your Mac with Apple's Vision framework. Copista makes no network connections.
+Everything runs on your Mac with Apple's Vision framework. Trug makes no network connections.
 
 ```
 | Shortcut | What it does                               |
@@ -26,8 +26,8 @@ Everything runs on your Mac with Apple's Vision framework. Copista makes no netw
 
 That block is what you get on the clipboard after selecting a table like it on screen.
 
-**Installing with an AI agent?** Tell it: *"Install Copista from
-https://github.com/agpablo1998/copista following its AGENTS.md."* The agent does everything;
+**Installing with an AI agent?** Tell it: *"Install Trug from
+https://github.com/agpablo1998/trug following its AGENTS.md."* The agent does everything;
 you turn on one switch in a window it opens for you.
 
 ## Requirements
@@ -42,22 +42,22 @@ you turn on one switch in a window it opens for you.
 Needs Apple's Command Line Tools (`xcode-select --install`). No other dependencies.
 
 ```bash
-git clone https://github.com/agpablo1998/copista.git
-cd copista
+git clone https://github.com/agpablo1998/trug.git
+cd trug
 make install
 ```
 
 This builds the app, puts it in `/Applications` (or `~/Applications` if that is not writable),
-starts it and sets it to start at login. Set `COPISTA_INSTALL_DIR` to install somewhere else.
+starts it and sets it to start at login. Set `TRUG_INSTALL_DIR` to install somewhere else.
 An app you build yourself is not held back by Gatekeeper.
 
 ### Download the app
 
-1. Download [`Copista.zip`](https://github.com/agpablo1998/copista/releases/latest/download/Copista.zip) from the [latest release](https://github.com/agpablo1998/copista/releases/latest) and unzip it.
-2. Move `Copista.app` to your Applications folder and open it from there.
+1. Download [`Trug.zip`](https://github.com/agpablo1998/trug/releases/latest/download/Trug.zip) from the [latest release](https://github.com/agpablo1998/trug/releases/latest) and unzip it.
+2. Move `Trug.app` to your Applications folder and open it from there.
 3. macOS will say it cannot verify the developer, because the app is not notarised by Apple
    (that needs a paid developer account). Open **System Settings → Privacy & Security**, scroll
-   to the message about Copista and choose **Open Anyway**.
+   to the message about Trug and choose **Open Anyway**.
 4. Choose **Start at login** from the camera icon in the menu bar if you want it always on.
 
 Each release lists a SHA-256 checksum so you can confirm the download.
@@ -66,14 +66,14 @@ From a terminal, `scripts/install-release.sh` does all of this in one go, checks
 and avoids the Gatekeeper step:
 
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/agpablo1998/copista/main/scripts/install-release.sh
+curl -fsSLO https://raw.githubusercontent.com/agpablo1998/trug/main/scripts/install-release.sh
 bash install-release.sh
 ```
 
 ### First launch: Screen Recording
 
-Copista captures the screen, so macOS asks for permission once:
-**System Settings → Privacy & Security → Screen & System Audio Recording → turn on Copista**,
+Trug captures the screen, so macOS asks for permission once:
+**System Settings → Privacy & Security → Screen & System Audio Recording → turn on Trug**,
 then choose **Quit & Reopen**. Nothing else is needed; shortcuts work without Accessibility access.
 
 ## Shortcuts
@@ -89,7 +89,7 @@ then choose **Quit & Reopen**. Nothing else is needed; shortcuts work without Ac
 While selecting a region, press Space to pick a whole window instead.
 
 To change them, choose **Edit shortcuts…** from the menu-bar icon, edit
-`~/.config/copista/config.json`, then choose **Reload shortcuts** (or run `copista reload`):
+`~/.config/trug/config.json`, then choose **Reload shortcuts** (or run `trug reload`):
 
 ```json
 {
@@ -116,14 +116,14 @@ To change them, choose **Edit shortcuts…** from the menu-bar icon, edit
 The app's executable doubles as a command-line tool:
 
 ```bash
-copista ocr picture.png      # print an image's text as Markdown
-copista status               # the running app's state as JSON
-copista setup                # open the Screen Recording settings and wait until Copista is allowed
-copista reload               # re-read the config file
-copista login-item on|off    # start at login, or not
+trug ocr picture.png      # print an image's text as Markdown
+trug status               # the running app's state as JSON
+trug setup                # open the Screen Recording settings and wait until Trug is allowed
+trug reload               # re-read the config file
+trug login-item on|off    # start at login, or not
 ```
 
-It lives at `/Applications/Copista.app/Contents/MacOS/copista`. `copista --help` lists everything.
+It lives at `/Applications/Trug.app/Contents/MacOS/trug`. `trug --help` lists everything.
 
 ## What text capture reads
 
@@ -169,7 +169,7 @@ upper bound. [docs/accuracy.md](docs/accuracy.md) explains the method and how to
   out split in two.
 
 If a capture comes out wrong, choose **Save last text capture as a bad example** from the menu.
-It writes the image and the result to `~/.config/copista/reports/`, which is what a bug report
+It writes the image and the result to `~/.config/trug/reports/`, which is what a bug report
 needs. Check the image for anything private before sharing it.
 
 ## Privacy

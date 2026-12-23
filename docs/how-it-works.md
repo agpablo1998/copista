@@ -1,16 +1,16 @@
-# How Copista works
+# How Trug works
 
 ## The image shortcuts
 
 These hand straight to macOS's own `screencapture` tool, the one behind the built-in
-screenshot shortcuts. Copista only decides where the result goes: the clipboard, or a file plus
+screenshot shortcuts. Trug only decides where the result goes: the clipboard, or a file plus
 the clipboard. Global shortcuts are registered with Carbon's `RegisterEventHotKey`, which needs
 no Accessibility permission.
 
 ## Text capture
 
 `screencapture` saves the selected region to a temporary image, which goes through these steps
-(`Sources/copista/OCR.swift` and `Symbols.swift`) and is then deleted.
+(`Sources/trug/OCR.swift` and `Symbols.swift`) and is then deleted.
 
 ### 1. Symbols Vision cannot read
 
